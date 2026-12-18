@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIと読む——330冊から自分に合う本を選んでもらうプロンプト｜卒近代への330冊</title>
+<meta name="description" content="卒近代への330冊の一覧を、ChatGPT・Claude・Geminiなどに貼るだけで、あなたの関心に合う本を選び、そのエッセンスと読み方を教えてもらえるプロンプトを作ります。">
+<link rel="canonical" href="https://ricky-takimoto.github.io/sotsukindai-readinglist/ai.html"><meta name="theme-color" content="#04101C">
+<meta property="og:type" content="website"><meta property="og:site_name" content="卒近代への330冊"><meta property="og:title" content="AIと読む——330冊から自分に合う本を選んでもらうプロンプト｜卒近代への330冊"><meta property="og:description" content="卒近代への330冊の一覧を、ChatGPT・Claude・Geminiなどに貼るだけで、あなたの関心に合う本を選び、そのエッセンスと読み方を教えてもらえるプロンプトを作ります。"><meta property="og:image" content="https://ricky-takimoto.github.io/sotsukindai-readinglist/og.jpg"><meta property="og:url" content="https://ricky-takimoto.github.io/sotsukindai-readinglist/ai.html"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%2304101C' stroke='%23F6DCA8' stroke-width='3'/%3E%3Ccircle cx='32' cy='36' r='7' fill='%23F6DCA8'/%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"AIと読む","description":"卒近代への330冊の一覧を、ChatGPT・Claude・Geminiなどに貼るだけで、あなたの関心に合う本を選び、そのエッセンスと読み方を教えてもらえるプロンプトを作ります。","url":"https://ricky-takimoto.github.io/sotsukindai-readinglist/ai.html","inLanguage":"ja","dateModified":"2026-12-18","isPartOf":{"@type":"WebSite","name":"卒近代への330冊","url":"https://ricky-takimoto.github.io/sotsukindai-readinglist/"},"publisher":{"@type":"Organization","name":"すずかんゼミ学問班・穿知座"}}</script>
+<style>
+  :root { color-scheme: dark; } * { box-sizing: border-box; }
+  body { margin: 0; background: #04101C; color: #d9e0ea; font: 15.5px/1.9 -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif; }
+  a { color: #F6DCA8; } main { max-width: 820px; margin: 0 auto; padding: 20px 18px 80px; }
+  h1, h2 { font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; font-weight: 600; color: #F6DCA8; letter-spacing: .06em; }
+  h1 { font-size: 27px; line-height: 1.5; margin: 6px 0 4px; } .sub { margin: 0 0 6px; color: #9fb0c4; font-size: 13.5px; }
+  h2 { font-size: 20px; margin: 40px 0 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(246,220,168,.3); }
+  nav.crumb { font-size: 12.5px; color: #8ea0b6; } nav.crumb a { color: #b9c6d6; text-decoration: none; }
+  .by { font-size: 12.5px; color: #8ea0b6; margin: 0 0 18px; }
+  form { margin: 18px 0; padding: 16px 18px; border: 1px solid rgba(246,220,168,.25); border-radius: 12px; background: rgba(246,220,168,.03); }
+  fieldset { border: 0; margin: 0 0 14px; padding: 0; } legend { color: #F6DCA8; font-size: 14.5px; margin-bottom: 6px; padding: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip span { display: inline-block; padding: 5px 13px; border: 1px solid rgba(246,220,168,.45); border-radius: 18px; font-size: 14px; cursor: pointer; user-select: none; }
+  .chip input:checked + span { background: #F6DCA8; color: #04101C; }
+  .chip input:focus-visible + span { outline: 2px solid #74D8F2; outline-offset: 2px; }
+  textarea, input[type=text] { width: 100%; background: #071a2c; color: #e6ecf3; border: 1px solid rgba(255,255,255,.18); border-radius: 8px; padding: 9px 11px; font: inherit; font-size: 14.5px; }
+  textarea { min-height: 76px; resize: vertical; }
+  .out { margin: 18px 0; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0; }
+  .copy { padding: 10px 22px; border: 0; border-radius: 22px; background: #F6DCA8; color: #04101C; font: 600 15px/1 inherit; cursor: pointer; }
+  .copy:hover { filter: brightness(1.08); }
+  .msg { color: #A6DC8F; font-size: 13.5px; } .len { color: #8ea0b6; font-size: 12.5px; }
+  #prompt { min-height: 260px; font: 12.5px/1.6 ui-monospace, Menlo, monospace; color: #c9d3df; }
+  .go { display: inline-block; margin: 4px 8px 4px 0; padding: 7px 15px; border: 1px solid #F6DCA8; border-radius: 22px; text-decoration: none; font-size: 14px; }
+  .go:hover { background: #F6DCA8; color: #04101C; }
+  .note { color: #b9c6d6; font-size: 14px; }
+</style></head>
+<body><main>
+<nav class="crumb"><a href="./">卒近代への330冊</a> › <span aria-current="page">AIと読む</span></nav>
+<h1>AIと読む</h1>
+<p class="sub">330冊の中から、あなたに合う本をAIに選んでもらい、エッセンスと読み方を教えてもらう</p>
+<p class="by">編集：すずかんゼミ学問班・穿知座　<time datetime="2026-12-18">2026年12月18日</time></p>
+<p>いくつかの質問に答えると、<b>330冊の一覧つきのプロンプト</b>ができます。コピーして、ふだん使っているAI（ChatGPT・Claude・Geminiなど）に貼ってください。AIは一覧の中から本を選び、<b>なぜあなたに合うのか、その本のエッセンス、どこから読むとよいか</b>を答えます。</p>
+
+<form id="f" onsubmit="return false">
+<fieldset><legend>関心のあるテーマ（いくつでも）</legend><div class="chips"><label class="chip"><input type="checkbox" name="theme" value="卒近代とは何か"><span>卒近代とは何か</span></label><label class="chip"><input type="checkbox" name="theme" value="卒近代の思考"><span>思考・学問</span></label><label class="chip"><input type="checkbox" name="theme" value="卒近代の文明"><span>文明・いのち・技術</span></label><label class="chip"><input type="checkbox" name="theme" value="卒近代の価値"><span>価値・倫理・芸術</span></label><label class="chip"><input type="checkbox" name="theme" value="卒近代の政治"><span>政治・社会</span></label><label class="chip"><input type="checkbox" name="theme" value="卒近代の経済"><span>経済・お金</span></label><label class="chip"><input type="checkbox" name="theme" value="卒近代の日本"><span>日本</span></label></div></fieldset>
+<fieldset><legend>どんな本から読みたいか</legend><div class="chips"><label class="chip"><input type="radio" name="kind" value="any" checked><span>こだわらない</span></label><label class="chip"><input type="radio" name="kind" value="入口"><span>やさしい入口から</span></label><label class="chip"><input type="radio" name="kind" value="作品"><span>物語・作品から</span></label><label class="chip"><input type="radio" name="kind" value="実践"><span>実践や事例の本</span></label><label class="chip"><input type="radio" name="kind" value="原典"><span>じっくり古典・原典</span></label></div></fieldset>
+<fieldset><legend>何のために読むか</legend><div class="chips"><label class="chip"><input type="checkbox" name="goal" value="overview"><span>卒近代の全体をつかみたい</span></label><label class="chip"><input type="checkbox" name="goal" value="deep"><span>ひとつのテーマを深めたい</span></label><label class="chip"><input type="checkbox" name="goal" value="work"><span>仕事や活動に生かしたい</span></label><label class="chip"><input type="checkbox" name="goal" value="life"><span>自分の生き方を考えたい</span></label></div></fieldset>
+<fieldset><legend>何冊ほしいか</legend><div class="chips"><label class="chip"><input type="radio" name="n" value="3"><span>3</span></label><label class="chip"><input type="radio" name="n" value="5" checked><span>5</span></label><label class="chip"><input type="radio" name="n" value="7"><span>7</span></label></div></fieldset>
+<fieldset><legend><label for="free">いま気になっていること・あなたについて（自由に）</label></legend><textarea id="free" placeholder="例：大学で情報系を学んでいて、AIと人間の仕事の関係が気になる。地方で何かを始めたい。"></textarea></fieldset>
+<fieldset><legend><label for="read">もう読んだ本（選ばないでほしい本）</label></legend><input type="text" id="read" placeholder="例：『動的平衡』、『負債論』"></fieldset>
+<fieldset><div class="chips"><label class="chip"><input type="radio" name="mode" value="full" checked><span>詳しい版（いちばん正確）</span></label><label class="chip"><input type="radio" name="mode" value="light"><span>軽い版（無料のAI向け）</span></label><label class="chip"><input type="radio" name="mode" value="short"><span>URL版（ウェブを読めるAI向け）</span></label></div></fieldset>
+</form>
+
+<div class="out">
+<div class="bar"><button class="copy" id="copy" type="button">プロンプトをコピー</button><span class="msg" id="msg" hidden>コピーしました。AIに貼ってください</span><span class="len" id="len"></span></div>
+<textarea id="prompt" readonly aria-label="prompt"></textarea>
+</div>
+
+<h2>使い方</h2>
+<div class="note"><ol><li>上の質問に答える（空欄があってもかまいません）。</li><li>「プロンプトをコピー」を押す。</li><li>ChatGPT・Claude・Geminiなどの入力欄に貼って送る。</li><li>答えを読んで、気になった本は<a href="./">読書地図</a>で開き、つながっている本もたどる。続けて「この本をもっと詳しく」「別の視点の本も」と聞いてもかまいません。</li></ol></div>
+<h2>注意</h2>
+<div class="note"><ul><li>AIの説明はまちがうことがあります。エッセンスは入口にすぎないので、気になった本は原典を手に取ってください。</li><li>自由記入欄に、名前や連絡先など、知られたくない個人情報は書かないでください。</li><li><b>どの版を使うか</b>：詳しい版は約5万字あり、一覧の「卒近代から見た一言」まで渡すので、いちばん合った本を選べます。Claude や Gemini の有料版、ChatGPT の有料版（考える・Thinking のモデル）なら、そのまま読めます。ChatGPT や Gemini の無料版で「長すぎる」と出たときや、答えが途中で途切れるときは、軽い版（書名と著者だけ）を使ってください。</li><li>URL版は、AIがこのサイトの一覧ファイル（<a href="ai/books-ja.txt">books-ja.txt</a>）をウェブから読めるときだけ使えます。</li></ul></div>
+<p style="margin-top:28px"><a class="go" href="./">読書地図へ →</a><a class="go" href="handbook.html">近代ハンドブック</a><a class="go" href="sotsukindai.html">卒近代とは</a></p>
+</main>
+<script>
+(async () => {
+  const D = await (await fetch("ai/ja.json")).json();
+  const P = D.prompt, f = document.getElementById("f"), out = document.getElementById("prompt");
+  const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? "");
+  const vals = n => [...f.querySelectorAll(`input[name=${n}]:checked`)].map(i => i.value);
+  function make() {
+    const n = vals("n")[0] || 5, mode = vals("mode")[0];
+    const th = vals("theme").map(v => D.themes[v] || v), kd = vals("kind").filter(v => v !== "any").map(v => D.kinds[v]);
+    const gl = vals("goal").map(v => D.goals[v]);
+    const fr = document.getElementById("free").value.trim(), rd = document.getElementById("read").value.trim();
+    const me = [];
+    if (th.length) me.push(fill(P.theme, {v: th.join("、")}));
+    if (kd.length) me.push(fill(P.kind, {v: kd.join("、")}));
+    if (gl.length) me.push(fill(P.goal, {v: gl.join("、")}));
+    if (fr) me.push(fill(P.free, {v: fr.replace(/\s*\n\s*/g, " ")}));
+    if (rd) me.push(fill(P.read, {v: rd}));
+    const o = {n, base: D.base, txt: D.txt, onehint: mode === "light" ? "" : P.onehint};
+    let t = fill(mode === "short" ? P.intro_short : P.intro, o) + "\n\n";
+    if (me.length) t += P.me + "\n" + me.join("\n") + "\n\n";
+    t += fill(P.rules, o);
+    if (mode === "full") t += "\n\n" + P.legend + "\n\n" + fill(P.list, {count: D.count}) + "\n" + D.rows.map(r => r.l).join("\n");
+    if (mode === "light") t += "\n\n" + P.legend_light + "\n\n" + fill(P.list, {count: D.count}) + "\n" + D.rows.map(r => r.m).join("\n");
+    out.value = t;
+    document.getElementById("len").textContent = "{n}字".replace("{n}", t.length.toLocaleString());
+  }
+  f.addEventListener("input", make); f.addEventListener("change", make); make();
+  document.getElementById("copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(out.value); }
+    catch { out.select(); document.execCommand("copy"); }
+    const m = document.getElementById("msg"); m.hidden = false; setTimeout(() => m.hidden = true, 3000);
+  };
+})();
+</script>
+</body></html>
