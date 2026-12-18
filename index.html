@@ -405,7 +405,7 @@
 <div id="topbar"><button id="guideBtn">案内</button><div class="srch"><input id="q" type="search" placeholder="本・著者・室を探す" autocomplete="off" enterkeyhint="search"><ol id="qres" hidden></ol></div><button id="booksBtn" aria-pressed="false">本</button><button id="menuBtn" aria-label="メニュー">⋯</button></div>
 <div id="menu" hidden>
 <div class="mgrid mtop"><button data-act="fav" class="mfav">わたしの本棚（0）</button><button data-act="swipe" class="mfav mswipe">⚡ スワイプで出会う</button></div>
-<p class="mh">読む</p><div class="mgrid"><button data-act="about">この選書について</button><button data-act="mapguide">地図の読み方</button><a class="mlink" href="books.html">全330冊の一覧</a><a class="mlink" href="handbook.html">近代ハンドブック</a><a class="mlink" href="ai.html">AIと読む</a></div>
+<p class="mh">読む</p><div class="mgrid"><button data-act="about">この選書について</button><button data-act="mapguide">地図の読み方</button><a class="mlink" href="books.html">全330冊の一覧</a><a class="mlink" href="handbook.html">近代ハンドブック</a></div>
 <p class="mh">思想と実践</p><div class="mgrid"><a class="mlink" href="sotsukindai.html">卒近代とは</a><a class="mlink" href="sotsukindai-critique.html">卒近代批判</a><a class="mlink" href="suzukan.html">すずかんゼミとは</a><a class="mlink" href="social-producer.html">ソーシャルプロデューサーとは</a></div><a class="mlink" href="https://amzn.asia/d/04mStUmd" target="_blank" rel="noopener">『「卒近代」宣言』の出版ページ ↗</a>
 <p class="mh">会読（江戸の読書会）</p><div class="mgrid"><button data-act="room" class="mroom">会読の部屋（みんなで読む）</button></div>
 <p class="mh">上映</p><div class="mgrid"><button data-act="vj">映像（VJ）</button><button data-act="av">音つき（AV）</button><button data-act="mic">マイクの音で</button><button data-act="file">音声ファイルで</button></div><p class="mnote">上映中：Esc で戻る・F で全画面・H でキー操作</p>
@@ -9174,5 +9174,149 @@ three/build/three.module.js:
    *)
 */
 </script>
+<!--AI-GUIDE--><style>.gai .gail { font-size: 12.5px; color: #F6DCA8; margin: 12px 0 6px; }
+.gai .gchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.gai .gchip input { position: absolute; opacity: 0; pointer-events: none; }
+.gai .gchip span { display: inline-block; padding: 4px 11px; border: 1px solid rgba(246,220,168,.45); border-radius: 16px; font-size: 12.5px; color: #e6ecf3; cursor: pointer; user-select: none; }
+.gai .gchip input:checked + span { background: #F6DCA8; color: #04101C; }
+.gai .gchip input:focus-visible + span { outline: 2px solid #74D8F2; outline-offset: 2px; }
+.gai .gaif { width: 100%; box-sizing: border-box; background: #071a2c; color: #e6ecf3; border: 1px solid rgba(255,255,255,.18); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; }
+.gai textarea.gaif { min-height: 64px; resize: vertical; }
+.gai .gaicopy { background: #F6DCA8; color: #04101C; font-weight: 600; text-align: center; }
+.gai .grow { align-items: center; }
+.gai .gaiout { width: 100%; min-height: 160px; box-sizing: border-box; font: 11px/1.5 ui-monospace, monospace; }
+.gai details { margin: 6px 0; font-size: 12px; color: #9fb3c2; } .gai summary { cursor: pointer; }
+.gai .gainote { font-size: 11.5px; color: #9fb3c2; margin-top: 10px; }
+.gai .gaipre { color: #F3EEE6; }
+.gaid { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; width: 100%; border: 1px solid rgba(246,220,168,.5); }
+.gaid span { font-size: 11.5px; color: #b8c6d0; }
+.aibk { margin: 6px 0 2px; }
+.aibk button { background: none; border: 1px solid rgba(246,220,168,.45); color: #F6DCA8; border-radius: 14px; padding: 3px 11px; font-size: 12px; cursor: pointer; }
+.aibk button:hover { background: rgba(246,220,168,.12); }
+.aibk .aibm { display: block; font-size: 11.5px; color: #A9DDF0; margin-top: 4px; }
+.aibk textarea { width: 100%; min-height: 120px; font: 11px/1.5 ui-monospace, monospace; }
+</style><script>/* 案内の中の「AIに選んでもらう」。データと文言は ai/<lang>.json から読む */
+(() => {
+  const G = document.getElementById("guide"); if (!G) return;
+  const body = G.querySelector(".gbody");
+  const lang = (document.documentElement.lang || "ja").slice(0, 2);
+  let D = null;
+  const load = () => D ? Promise.resolve(D) : fetch(`ai-${lang}.json`).then(r => r.json()).then(j => (D = j));
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? "");
+  let pre = null; // 案内の結果から引き継ぐ内容
+
+  // 入口のボタンを差し込む
+  function inject() {
+    const gans = body.querySelector(".gans");
+    if (gans && body.querySelector('[data-qset="quiz2"]') && !body.querySelector("[data-aiopen]")) {
+      load().then(D => {
+        if (body.querySelector("[data-aiopen]")) return;
+        gans.insertAdjacentHTML("beforeend", `<button class="gbtn ga2" data-aiopen="1"><b>${esc(D.ui.entry)}</b><span>${esc(D.ui.entry_sub)}</span></button>`);
+      });
+    }
+    const row = body.querySelector(".grow");
+    if (row && body.querySelector("[data-recroute]") && !body.querySelector("[data-aideep]")) {
+      load().then(D => {
+        if (body.querySelector("[data-aideep]")) return;
+        row.insertAdjacentHTML("afterend", `<button class="gbtn gaid" data-aideep="1"><b>${esc(D.ui.deep)}</b><span>${esc(D.ui.deep_sub)}</span></button>`);
+      });
+    }
+  }
+  new MutationObserver(inject).observe(body, {childList: true});
+
+  // 本の説明パネルに「この本をAIに聞く」
+  const ib = document.getElementById("ibody");
+  function injectBook() {
+    if (!ib || ib.querySelector("[data-aibook]")) return;
+    const m = ib.textContent.match(/目録番号\s*(\d+)/); const src = ib.querySelector("p.src"); if (!m || !src) return;
+    load().then(D => {
+      if (ib.querySelector("[data-aibook]")) return;
+      src.insertAdjacentHTML("afterend", `<p class="aibk"><button data-aibook="${m[1]}">${esc(D.ui.book)}</button><span class="aibm"></span></p>`);
+    });
+  }
+  if (ib) {
+    new MutationObserver(injectBook).observe(ib, {childList: true});
+    ib.addEventListener("click", e => {
+      const b = e.target.closest("[data-aibook]"); if (!b) return;
+      e.stopPropagation();
+      load().then(D => {
+        const R = Object.fromEntries(D.rows.map(r => [r.id, r])), r = R[+b.dataset.aibook]; if (!r) return;
+        const links = (r.ln || []).map(i => R[i]).filter(Boolean).map(x => `${x.id}｜${x.t}｜${x.a}｜${x.s}`).join("\n");
+        const t = fill(D.prompt.one, {base: D.base, title: r.t, author: r.a, year: r.y, sotsu: r.s, links});
+        const m = b.parentNode.querySelector(".aibm");
+        (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
+          .then(() => { m.textContent = D.ui.book_done; })
+          .catch(() => { m.innerHTML = `<textarea class="gta" readonly>${esc(t)}</textarea>`; m.querySelector("textarea").select(); });
+      });
+    });
+  }
+
+  function form() {
+    const U = D.ui, n = pre ? 5 : 5;
+    const chips = (name, list, type, checked) => list.map(([v, t]) =>
+      `<label class="gchip"><input type="${type}" name="${name}" value="${esc(v)}"${checked.includes(v) ? " checked" : ""}><span>${esc(t)}</span></label>`).join("");
+    body.innerHTML = `<div class="gai">
+      <h3 class="gq">${esc(U.title)}</h3><p class="glead">${esc(U.lead)}</p>
+      ${pre ? `<p class="glead gaipre">${esc(U.pre)}：${esc(pre.answers)}</p>` : ""}
+      <form onsubmit="return false">
+      ${pre ? "" : `<p class="gail">${esc(U.q_theme)}</p><div class="gchips">${chips("theme", D.themeList, "checkbox", [])}</div>
+      <p class="gail">${esc(U.q_kind)}</p><div class="gchips">${chips("kind", D.kindList, "radio", ["any"])}</div>`}
+      <p class="gail">${esc(U.q_goal)}</p><div class="gchips">${chips("goal", D.goalList, "checkbox", [])}</div>
+      <p class="gail">${esc(U.q_n)}</p><div class="gchips">${chips("n", [["3","3"],["5","5"],["7","7"]], "radio", ["5"])}</div>
+      <p class="gail">${esc(U.q_free)}</p><textarea class="gaif" name="free" placeholder="${esc(U.free_ph)}"></textarea>
+      <p class="gail">${esc(U.q_read)}</p><input class="gaif" name="read" type="text" placeholder="${esc(U.read_ph)}">
+      <p class="gail">${esc(U.q_mode)}</p><div class="gchips">${chips("mode", [["full", U.mode_full], ["light", U.mode_light], ["short", U.mode_short]], "radio", ["full"])}</div>
+      </form>
+      <div class="grow"><button class="gbtn gaicopy" data-aicopy="1">${esc(U.copy)}</button><span class="gmsg gailen"></span></div>
+      <p class="gmsg gaimsg"></p>
+      <details class="gaid2"><summary>${esc(U.show)}</summary><textarea class="gta gaiout" readonly></textarea></details>
+      <p class="glead gainote">${U.note}</p>
+      <button class="glink" data-aiback="1">${esc(U.back)}</button></div>`;
+    const f = body.querySelector("form");
+    f.addEventListener("input", make); f.addEventListener("change", make); make();
+  }
+
+  function make() {
+    const P = D.prompt, f = body.querySelector(".gai form"); if (!f) return "";
+    const vals = n => [...f.querySelectorAll(`[name=${n}]:checked`)].map(i => i.value);
+    const n = vals("n")[0] || 5, mode = vals("mode")[0] || "full";
+    const me = [];
+    if (pre) me.push(fill(P.guide, {v: pre.answers}));
+    const th = vals("theme").map(v => D.themes[v] || v); if (th.length) me.push(fill(P.theme, {v: th.join("、")}));
+    const kd = vals("kind").filter(v => v !== "any").map(v => D.kinds[v]); if (kd.length) me.push(fill(P.kind, {v: kd.join("、")}));
+    const gl = vals("goal").map(v => D.goals[v]); if (gl.length) me.push(fill(P.goal, {v: gl.join("、")}));
+    const fr = f.free.value.trim(); if (fr) me.push(fill(P.free, {v: fr.replace(/\s*\n\s*/g, " ")}));
+    const rd = f.read.value.trim(); if (rd) me.push(fill(P.read, {v: rd}));
+    if (pre && pre.ids.length) me.push(fill(P.cands, {v: pre.ids.join("、")}));
+    const o = {n, base: D.base, txt: D.txt, onehint: mode === "light" ? "" : P.onehint};
+    let t = fill(mode === "short" ? P.intro_short : P.intro, o) + "\n\n";
+    if (me.length) t += P.me + "\n" + me.join("\n") + "\n\n";
+    t += fill(P.rules, o);
+    if (mode === "full") t += "\n\n" + P.legend + "\n\n" + fill(P.list, {count: D.count}) + "\n" + D.rows.map(r => r.l).join("\n");
+    if (mode === "light") t += "\n\n" + P.legend_light + "\n\n" + fill(P.list, {count: D.count}) + "\n" + D.rows.map(r => r.m).join("\n");
+    body.querySelector(".gaiout").value = t;
+    body.querySelector(".gailen").textContent = fill(D.ui.chars, {n: t.length.toLocaleString()});
+    return t;
+  }
+
+  G.addEventListener("click", e => {
+    const t = e.target;
+    if (t.closest("[data-aiopen]")) { pre = null; load().then(form); return; }
+    if (t.closest("[data-aideep]")) {
+      const lead = body.querySelector(".glead"), ids = [...body.querySelectorAll("[data-book]")].map(b => b.dataset.book);
+      pre = {answers: lead ? lead.textContent.trim() : "", ids: [...new Set(ids)]};
+      load().then(form); return;
+    }
+    if (t.closest("[data-aiback]")) { pre = null; const q = G.querySelector('[data-gt="quiz"]'); q && q.click(); return; }
+    if (t.closest("[data-aicopy]")) {
+      const s = make(), m = body.querySelector(".gaimsg");
+      (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject())
+        .then(() => { m.textContent = D.ui.copied; })
+        .catch(() => { const d = body.querySelector(".gaid2"); d.open = true; const a = body.querySelector(".gaiout"); a.select(); m.textContent = D.ui.copy_fail; });
+    }
+  });
+})();
+</script><!--/AI-GUIDE-->
 </body>
 </html>
