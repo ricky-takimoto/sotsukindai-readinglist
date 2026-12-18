@@ -9266,7 +9266,6 @@ three/build/three.module.js:
       <p class="gail">${esc(U.q_n)}</p><div class="gchips">${chips("n", [["3","3"],["5","5"],["7","7"]], "radio", ["5"])}</div>
       <p class="gail">${esc(U.q_free)}</p><textarea class="gaif" name="free" placeholder="${esc(U.free_ph)}"></textarea>
       <p class="gail">${esc(U.q_read)}</p><input class="gaif" name="read" type="text" placeholder="${esc(U.read_ph)}">
-      <p class="gail">${esc(U.q_mode)}</p><div class="gchips">${chips("mode", [["full", U.mode_full], ["light", U.mode_light], ["short", U.mode_short]], "radio", ["full"])}</div>
       </form>
       <div class="grow"><button class="gbtn gaicopy" data-aicopy="1">${esc(U.copy)}</button><span class="gmsg gailen"></span></div>
       <p class="gmsg gaimsg"></p>
@@ -9280,7 +9279,7 @@ three/build/three.module.js:
   function make() {
     const P = D.prompt, f = body.querySelector(".gai form"); if (!f) return "";
     const vals = n => [...f.querySelectorAll(`[name=${n}]:checked`)].map(i => i.value);
-    const n = vals("n")[0] || 5, mode = vals("mode")[0] || "full";
+    const n = vals("n")[0] || 5;
     const me = [];
     if (pre) me.push(fill(P.guide, {v: pre.answers}));
     const th = vals("theme").map(v => D.themes[v] || v); if (th.length) me.push(fill(P.theme, {v: th.join("、")}));
@@ -9289,12 +9288,10 @@ three/build/three.module.js:
     const fr = f.free.value.trim(); if (fr) me.push(fill(P.free, {v: fr.replace(/\s*\n\s*/g, " ")}));
     const rd = f.read.value.trim(); if (rd) me.push(fill(P.read, {v: rd}));
     if (pre && pre.ids.length) me.push(fill(P.cands, {v: pre.ids.join("、")}));
-    const o = {n, base: D.base, txt: D.txt, onehint: mode === "light" ? "" : P.onehint};
-    let t = fill(mode === "short" ? P.intro_short : P.intro, o) + "\n\n";
+    const o = {n, base: D.base, txt: D.txt, onehint: P.onehint};
+    let t = fill(P.intro_short, o) + "\n\n";
     if (me.length) t += P.me + "\n" + me.join("\n") + "\n\n";
     t += fill(P.rules, o);
-    if (mode === "full") t += "\n\n" + P.legend + "\n\n" + fill(P.list, {count: D.count}) + "\n" + D.rows.map(r => r.l).join("\n");
-    if (mode === "light") t += "\n\n" + P.legend_light + "\n\n" + fill(P.list, {count: D.count}) + "\n" + D.rows.map(r => r.m).join("\n");
     body.querySelector(".gaiout").value = t;
     body.querySelector(".gailen").textContent = fill(D.ui.chars, {n: t.length.toLocaleString()});
     return t;
