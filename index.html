@@ -9403,5 +9403,27 @@ window.__cvD=1;
 const loop=()=>{if(window.__cvD){window.__cvD=0;const t=performance.now();draw();const d=performance.now()-t;const P=window._prof;if(P)P["cv.draw"]=(P["cv.draw"]||0)+d}requestAnimationFrame(loop)};
 requestAnimationFrame(loop);
 })();</script><!--/MOB4-->
+<!--MOB6--><script>(()=>{
+if(!matchMedia("(pointer: coarse)").matches)return;
+const lab=document.getElementById("labels");if(!lab)return;
+const UI="#info,#shelf,#topbar,#menu,#bookseg,#route,button,a,input,select,textarea,[role=dialog]";
+const isUI=t=>!!(t&&t.closest&&t.closest(UI))&&!(t.closest&&t.closest("#wallCls"));const inBand=t=>!!(t&&t.closest&&t.closest("#wallCls"));
+const wall=()=>document.body.classList.contains("wall");
+let down=null,swallow=0;
+addEventListener("pointerdown",e=>{down=wall()&&e.isPrimary&&!isUI(e.target)?{x:e.clientX,y:e.clientY,t:performance.now(),n:1,band:inBand(e.target)}:null},true);
+addEventListener("pointerdown",e=>{if(down&&!e.isPrimary)down.n++},true);
+function hit(x,y){let best=null,bz=-1e9,bi=-1;const L=lab.getElementsByTagName("img");
+  for(let i=0;i<L.length;i++){const l=L[i];if(!l.classList.contains("cov"))continue;const c=l._c||{};if(c.display==="none")continue;
+    const r=l.getBoundingClientRect();if(!r.width||x<r.left-3||x>r.right+3||y<r.top-3||y>r.bottom+3)continue;
+    const z=parseFloat(c.zIndex)||1;if(z>bz||(z===bz&&i>bi)){best=l;bz=z;bi=i}}
+  return best}
+addEventListener("pointerup",e=>{const d=down;down=null;if(!d||!wall()||d.n>1)return;
+  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>10||performance.now()-d.t>700)return;
+  const l=hit(e.clientX,e.clientY);
+  if(!l&&d.band)return;   // 書影のない所で分類の見出しを押したときは、見出しの働きのまま
+  e.stopPropagation();e.preventDefault();swallow=performance.now();   // 裏の地図や見出しには渡さない
+  if(l)l.click()},true);
+addEventListener("click",e=>{if(e.isTrusted&&performance.now()-swallow<500&&!isUI(e.target)){e.stopPropagation();e.preventDefault()}},true);
+})();</script><!--/MOB6-->
 </body>
 </html>
